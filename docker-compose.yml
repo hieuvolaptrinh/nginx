@@ -8,12 +8,14 @@ services:
       - "443:443"
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./cyclego:/etc/nginx/cyclego:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
       - /var/www/certbot:/var/www/certbot:ro
       - nginx-logs:/var/log/nginx
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    network_mode: bridge
+    networks:
+      - cyclego-proxy
     deploy:
       resources:
         limits:
@@ -23,3 +25,8 @@ services:
 volumes:
   nginx-logs:
     driver: local
+
+networks:
+  cyclego-proxy:
+    external: true
+    name: ${CYCLEGO_PROXY_NETWORK:-cyclego-proxy}

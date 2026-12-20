@@ -1,0 +1,23 @@
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name api.cyclego.vndtech.vn;
+
+    ssl_certificate /etc/letsencrypt/live/api.cyclego.vndtech.vn/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/api.cyclego.vndtech.vn/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    location / {
+        # Look up the backend in Docker DNS again after container replacement.
+        resolver 127.0.0.11 valid=10s ipv6=off;
+        set $cyclego_backend cyclego-backend:1888;
+        proxy_pass http://$cyclego_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+    }
+}
