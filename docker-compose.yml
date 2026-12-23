@@ -9,6 +9,7 @@ services:
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - ./cyclego:/etc/nginx/cyclego:ro
+      - ./sites:/etc/nginx/sites:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
       - /var/www/certbot:/var/www/certbot:ro
       - nginx-logs:/var/log/nginx
@@ -16,6 +17,7 @@ services:
       - "host.docker.internal:host-gateway"
     networks:
       - cyclego-proxy
+      - tuviviet-proxy
     deploy:
       resources:
         limits:
@@ -30,3 +32,5 @@ networks:
   cyclego-proxy:
     external: true
     name: ${CYCLEGO_PROXY_NETWORK:-cyclego-proxy}
+  tuviviet-proxy:
+    external: true
