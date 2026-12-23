@@ -26,7 +26,7 @@ sudo certbot certonly --webroot -w /var/www/certbot \
   --cert-name api.tuviviet.vndtech.vn -d api.tuviviet.vndtech.vn
 ```
 
-Khi chứng chỉ đã có, kích hoạt mẫu HTTPS. Trong block HTTP của `api.tuviviet.vndtech.vn` ở `nginx.conf`, đổi `return 404;` trong `location /` thành `return 308 https://api.tuviviet.vndtech.vn$request_uri;`. Ghi thay đổi vào file `nginx.conf` hiện có vì Compose bind-mount file này. Kiểm tra cấu hình trước khi reload.
+Khi chứng chỉ đã có, kích hoạt mẫu HTTPS. `nginx.conf` đã cấu hình chuyển HTTP sang HTTPS và dành riêng đường dẫn ACME cho Certbot. Kiểm tra cấu hình trước khi reload.
 
 ```sh
 cp sites/tuviviet-api.https.conf.template sites/tuviviet-api.conf
@@ -36,6 +36,13 @@ curl -I http://api.tuviviet.vndtech.vn/v1/status
 ```
 
 HTTP sẽ trả `308` sau khi bật HTTPS. Nếu kiểm tra thất bại, sửa lỗi trước khi reload. Khi Certbot gia hạn thành công, reload Nginx để nạp chứng chỉ mới. Nếu server đã có deploy hook reload Nginx, dùng lại hook đó.
+
+Khi cập nhật `nginx.conf` trên VPS bằng Git, tạo lại container để Docker mount đúng bản file mới.
+
+```sh
+docker compose run --rm --no-deps nginx nginx -t &&
+docker compose up -d --no-deps --force-recreate nginx
+```
 
 ## Cập nhật backend hoặc thêm website
 
